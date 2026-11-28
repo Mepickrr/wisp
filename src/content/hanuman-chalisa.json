@@ -1,0 +1,134 @@
+{
+  "id": "hanuman-chalisa",
+  "title": "Hanuman Chalisa",
+  "titleDevanagari": "श्री हनुमान चालीसा",
+  "author": "Goswami Tulsidas",
+  "language": "Awadhi",
+  "meta": {
+    "version": "0.1.0",
+    "coverage": "Opening Dohas 1–2 and Chaupais 1–6 (of 2 opening Dohas, 40 Chaupais, 1 closing Doha)",
+    "totalChaupais": 40,
+    "sources": {
+      "devanagari": "Commonly recited text, supplied by the project owner",
+      "english": "Adapted from 'Hanuman Chalisa In English And With Description In English', hanuman41.org (retrieved 2008)",
+      "hindi": "Simple Hindi meanings drafted for this prototype",
+      "transliteration": "Simple Roman transliteration drafted for this prototype, one word per Devanagari word"
+    },
+    "reviewed": false,
+    "reviewNote": "Check against a reliable published edition (e.g. Gita Press) before production."
+  },
+  "verses": [
+    {
+      "id": "doha-1",
+      "kind": "doha",
+      "number": 1,
+      "group": "opening",
+      "lines": [
+        { "devanagari": "श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।", "roman": "Shriguru charan saroj raj, nij manu mukuru sudhari" },
+        { "devanagari": "बरनऊं रघुबर बिमल जसु, जो दायकु फल चारि।।", "roman": "Baranaun Raghubar bimal jasu, jo dayaku phal chari" }
+      ],
+      "meaning": {
+        "en": "After cleansing the mirror of my mind with the pollen dust of the holy Guru's lotus feet, I describe the pure, untainted glory of Shri Raghuvar, which bestows the four fruits of life (Dharma, Artha, Kama and Moksha).",
+        "hi": "श्री गुरु के चरण-कमलों की धूल से अपने मन रूपी दर्पण को स्वच्छ करके, मैं श्री रघुवीर के निर्मल यश का वर्णन करता हूँ, जो चारों फल — धर्म, अर्थ, काम और मोक्ष — देने वाला है।"
+      }
+    },
+    {
+      "id": "doha-2",
+      "kind": "doha",
+      "number": 2,
+      "group": "opening",
+      "lines": [
+        { "devanagari": "बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार।", "roman": "Buddhiheen tanu janike, sumiraun Pavan-Kumar" },
+        { "devanagari": "बल बुद्धि बिद्या देहु मोहिं, हरहु कलेस बिकार।।", "roman": "Bal buddhi bidya dehu mohin, harahu kalesa bikar" }
+      ],
+      "meaning": {
+        "en": "Fully aware of the deficiency of my intelligence, I turn my attention to Pavan Kumar (Hanuman) and humbly ask for strength, intelligence and true knowledge to relieve me of all blemishes causing pain.",
+        "hi": "स्वयं को बुद्धिहीन जानकर मैं पवनपुत्र हनुमान का स्मरण करता हूँ। हे हनुमान, मुझे बल, बुद्धि और विद्या दीजिए तथा मेरे क्लेश और विकार दूर कीजिए।"
+      }
+    },
+    {
+      "id": "chaupai-1",
+      "kind": "chaupai",
+      "number": 1,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "जय हनुमान ज्ञान गुन सागर।", "roman": "Jai Hanuman gyan gun sagar" },
+        { "devanagari": "जय कपीस तिहुं लोक उजागर।।", "roman": "Jai Kapis tihun lok ujagar" }
+      ],
+      "meaning": {
+        "en": "Victory to you, O Hanuman, ocean of wisdom and virtue! Hail to you, O Lord of the monkeys, who illuminates the three worlds with your glory.",
+        "hi": "हे हनुमान, आपकी जय हो! आप ज्ञान और गुणों के सागर हैं। हे कपीश्वर, आपकी जय हो! आपकी कीर्ति तीनों लोकों में प्रकाशित है।"
+      }
+    },
+    {
+      "id": "chaupai-2",
+      "kind": "chaupai",
+      "number": 2,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "रामदूत अतुलित बल धामा।", "roman": "Ramdoot atulit bal dhama" },
+        { "devanagari": "अंजनि-पुत्र पवनसुत नामा।।", "roman": "Anjani-putra Pavansut nama" }
+      ],
+      "meaning": {
+        "en": "You are the divine messenger of Shri Ram, the abode of immeasurable strength, known as the son of Anjani and the son of Pavan (the Wind).",
+        "hi": "आप श्रीराम के दूत और अतुलनीय बल के धाम हैं। आप अंजनी-पुत्र और पवनसुत के नाम से जाने जाते हैं।"
+      }
+    },
+    {
+      "id": "chaupai-3",
+      "kind": "chaupai",
+      "number": 3,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "महाबीर बिक्रम बजरंगी।", "roman": "Mahabir bikram Bajrangi" },
+        { "devanagari": "कुमति निवार सुमति के संगी।।", "roman": "Kumati nivar sumati ke sangi" }
+      ],
+      "meaning": {
+        "en": "Great hero, valiant and brave, with limbs as sturdy as the Vajra. You dispel evil thoughts and are the companion of good sense and wisdom.",
+        "hi": "हे महावीर, आप पराक्रमी हैं और आपका शरीर वज्र के समान है। आप बुरी बुद्धि को दूर करते हैं और अच्छी बुद्धि वालों के साथी हैं।"
+      }
+    },
+    {
+      "id": "chaupai-4",
+      "kind": "chaupai",
+      "number": 4,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "कंचन बरन बिराज सुबेसा।", "roman": "Kanchan baran biraj subesa" },
+        { "devanagari": "कानन कुंडल कुंचित केसा।।", "roman": "Kanan kundal kunchit kesa" }
+      ],
+      "meaning": {
+        "en": "Your complexion is golden and your attire beautiful. You wear earrings and have long curly hair.",
+        "hi": "आपका रंग स्वर्ण के समान है और आप सुंदर वेश में सुशोभित हैं। आपके कानों में कुंडल और सिर पर घुँघराले बाल हैं।"
+      }
+    },
+    {
+      "id": "chaupai-5",
+      "kind": "chaupai",
+      "number": 5,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "हाथ बज्र औ ध्वजा बिराजै।", "roman": "Hath bajra au dhvaja birajai" },
+        { "devanagari": "कांधे मूंज जनेऊ साजै।", "roman": "Kandhe moonj janeu sajai" }
+      ],
+      "meaning": {
+        "en": "In your hand you carry a thunderbolt and a victory flag, and the sacred thread of munja grass adorns your shoulder.",
+        "hi": "आपके हाथ में वज्र और ध्वजा शोभित हैं, और कंधे पर मूँज का जनेऊ सजा है।"
+      }
+    },
+    {
+      "id": "chaupai-6",
+      "kind": "chaupai",
+      "number": 6,
+      "group": "chaupai",
+      "lines": [
+        { "devanagari": "संकर सुवन केसरीनंदन।", "roman": "Sankar suvan Kesarinandan" },
+        { "devanagari": "तेज प्रताप महा जग बन्दन।।", "roman": "Tej pratap maha jag bandan" }
+      ],
+      "meaning": {
+        "en": "Embodiment of Lord Shankar and pride of Shri Kesari, the lustre of your vast sway is revered all over the world.",
+        "hi": "आप शंकर के अवतार और केसरी के पुत्र हैं। आपके तेज और प्रताप की सारा संसार वंदना करता है।"
+      }
+    }
+  ]
+}

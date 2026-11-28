@@ -1,0 +1,96 @@
+{
+  "full": "/audio/hanuman_chalisa.mp3",
+  "note": "Line timings in seconds within the full recording, keyed by 'verseId:lineIndex'. After editing, run `python3 scripts/split-audio.py` to regenerate the clips.",
+  "lines": {
+    "doha-1:0": {
+      "start": 0,
+      "end": 13
+    },
+    "doha-1:1": {
+      "start": 13,
+      "end": 24
+    },
+    "doha-2:0": {
+      "start": 24,
+      "end": 35
+    },
+    "doha-2:1": {
+      "start": 35,
+      "end": 50
+    },
+    "chaupai-1:0": {
+      "start": 50,
+      "end": 61
+    },
+    "chaupai-1:1": {
+      "start": 61,
+      "end": 66
+    },
+    "chaupai-2:0": {
+      "start": 66,
+      "end": 71
+    },
+    "chaupai-2:1": {
+      "start": 71,
+      "end": 76
+    },
+    "chaupai-3:0": {
+      "start": 82,
+      "end": 87
+    },
+    "chaupai-3:1": {
+      "start": 87,
+      "end": 93
+    },
+    "chaupai-4:0": {
+      "start": 93,
+      "end": 100
+    },
+    "chaupai-4:1": {
+      "start": 100,
+      "end": 105
+    },
+    "chaupai-5:0": {
+      "start": 105,
+      "end": 109
+    },
+    "chaupai-5:1": {
+      "start": 109,
+      "end": 114
+    },
+    "chaupai-6:0": {
+      "start": 114,
+      "end": 120
+    },
+    "chaupai-6:1": {
+      "start": 120,
+      "end": 125
+    }
+  },
+  "clips": {
+    "chaupai-1": "/audio/hanuman-chalisa/chaupai-1.mp3",
+    "chaupai-1:0": "/audio/hanuman-chalisa/chaupai-1-line-1.mp3",
+    "chaupai-1:1": "/audio/hanuman-chalisa/chaupai-1-line-2.mp3",
+    "chaupai-2": "/audio/hanuman-chalisa/chaupai-2.mp3",
+    "chaupai-2:0": "/audio/hanuman-chalisa/chaupai-2-line-1.mp3",
+    "chaupai-2:1": "/audio/hanuman-chalisa/chaupai-2-line-2.mp3",
+    "chaupai-3": "/audio/hanuman-chalisa/chaupai-3.mp3",
+    "chaupai-3:0": "/audio/hanuman-chalisa/chaupai-3-line-1.mp3",
+    "chaupai-3:1": "/audio/hanuman-chalisa/chaupai-3-line-2.mp3",
+    "chaupai-4": "/audio/hanuman-chalisa/chaupai-4.mp3",
+    "chaupai-4:0": "/audio/hanuman-chalisa/chaupai-4-line-1.mp3",
+    "chaupai-4:1": "/audio/hanuman-chalisa/chaupai-4-line-2.mp3",
+    "chaupai-5": "/audio/hanuman-chalisa/chaupai-5.mp3",
+    "chaupai-5:0": "/audio/hanuman-chalisa/chaupai-5-line-1.mp3",
+    "chaupai-5:1": "/audio/hanuman-chalisa/chaupai-5-line-2.mp3",
+    "chaupai-6": "/audio/hanuman-chalisa/chaupai-6.mp3",
+    "chaupai-6:0": "/audio/hanuman-chalisa/chaupai-6-line-1.mp3",
+    "chaupai-6:1": "/audio/hanuman-chalisa/chaupai-6-line-2.mp3",
+    "doha-1": "/audio/hanuman-chalisa/doha-1.mp3",
+    "doha-1:0": "/audio/hanuman-chalisa/doha-1-line-1.mp3",
+    "doha-1:1": "/audio/hanuman-chalisa/doha-1-line-2.mp3",
+    "doha-2": "/audio/hanuman-chalisa/doha-2.mp3",
+    "doha-2:0": "/audio/hanuman-chalisa/doha-2-line-1.mp3",
+    "doha-2:1": "/audio/hanuman-chalisa/doha-2-line-2.mp3"
+  }
+}

@@ -1,103 +1,50 @@
-import Image from "next/image";
+"use client";
+import Link from "next/link";
+import { getVerse, text, verseLabel, verses } from "@/lib/content";
+import { overview, useProgress } from "@/lib/progress";
 
-export default function Home() {
+export default function Welcome() {
+  const p = useProgress();
+  const o = overview(p.attempts);
+  const last = p.lastVerse && getVerse(p.lastVerse);
+  const dohas = verses.filter((v) => v.kind === "doha").length;
+  const chaupais = verses.length - dohas;
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="space-y-10 pt-6 sm:pt-12">
+      <section className="space-y-4 text-center">
+        <p className="deva text-gold">{text.titleDevanagari}</p>
+        <h1 className="mx-auto max-w-xl text-3xl font-semibold leading-tight sm:text-4xl">Bring the Hanuman Chalisa closer to your heart.</h1>
+        <p className="mx-auto max-w-md text-muted">Learn every Chaupai, one line at a time. Listen, understand, practise and recite with confidence.</p>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <Link href="/learn" className="btn btn-primary">{o.linesPractised ? "Open learning path" : "Start learning"}</Link>
+          {last && <Link href={`/learn/${last.id}`} className="btn">Resume {verseLabel(last)}</Link>}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </section>
+
+      <section className="card grid gap-6 p-6 sm:grid-cols-3">
+        <div className="sm:col-span-2 space-y-2 text-sm leading-relaxed">
+          <h2 className="text-base font-semibold">{text.title}</h2>
+          <p className="text-muted">
+            Composed by {text.author} in {text.language}, the Chalisa has an opening of two Dohas, {text.meta.totalChaupais} Chaupais
+            (&ldquo;chalisa&rdquo; means forty) and a closing Doha. Each Chaupai has two lines; you&apos;ll learn them one at a time, then
+            together, then from memory.
+          </p>
+          <p className="text-muted">Available now: {dohas} Dohas and {chaupais} Chaupais. About 10–15 minutes of practice per verse.</p>
+        </div>
+        <div className="space-y-1">
+          <p className="text-xs uppercase tracking-wider text-muted">Your progress</p>
+          <p className="text-3xl font-semibold">{o.overall}%</p>
+          <p className="text-sm text-muted">{o.dohasDone + o.chaupaisDone} of {verses.length} verses learnt</p>
+          <div className="h-1.5 rounded-full bg-line"><div className="h-full rounded-full bg-saffron" style={{ width: `${o.overall}%` }} /></div>
+        </div>
+      </section>
+
+      <ol className="grid gap-3 text-sm sm:grid-cols-3">
+        {[["Listen", "Hear each line from the reference recording, slowed down if you like."], ["Recite", "Speak into your microphone and watch your words appear."], ["Remember", "Words fade away stage by stage until you recite from memory."]].map(([t, d], i) => (
+          <li key={t} className="rounded-2xl p-4"><span className="text-gold">{i + 1}</span> <strong>{t}</strong><p className="mt-1 text-muted">{d}</p></li>
+        ))}
+      </ol>
     </div>
   );
 }
