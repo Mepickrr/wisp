@@ -1,7 +1,13 @@
 "use client";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Ring } from "@/components/GoalRing";
+import { CheckIcon, DiyaIcon, LockIcon } from "@/components/Icons";
+import { Ladoo } from "@/components/Ladoo";
+import { reward, setSound, soundOn } from "@/lib/feedback";
+import { DEFAULT_GOAL, earnedMilestones, GOALS, journey, MILESTONES } from "@/lib/journey";
 import { getVerse, verseLabel, verses } from "@/lib/content";
-import { difficultWords, overview, PASS, resetProgress, STATUS_LABEL, useProgress } from "@/lib/progress";
+import { difficultWords, overview, PASS, resetProgress, setGoal, STATUS_LABEL, useProgress, type Status } from "@/lib/progress";
 import { nextStep } from "@/lib/suggest";
 
 const Stat = ({ label, value }: { label: string; value: string | number }) => (
@@ -11,8 +17,107 @@ const Stat = ({ label, value }: { label: string; value: string | number }) => (
   </div>
 );
 
-export default function ProgressPage() {
+const FILTERS: { key: string; label: string; match: (s: Status) => boolean }[] = [
+  { key: "all", label: "All", match: () => true },
+  { key: "new", label: "Not started", match: (s) => s === "not-started" },
+  { key: "progress", label: "In progress", match: (s) => s === "learning" || s === "practising" },
+  { key: "done", label: "Completed", match: (s) => s === "completed" },
+  { key: "revise", label: "Needs revision", match: (s) => s === "needs-revision" },
+];
+
+const WEEK_STYLE = {
+  done: "bg-[#fbf0dc]",
+  rest: "bg-[#eef2ec]",
+  today: "border-2 border-dashed border-saffron",
+  missed: "bg-ivory",
+  future: "bg-ivory opacity-50",
+} as const;
+
+function SoundToggle() {
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(soundOn()), []);
+  return (
+    <label className="card flex cursor-pointer items-center justify-between p-4 text-sm">
+      <span><span className="font-semibold">Bell chime &amp; vibration</span><br /><span className="text-xs text-muted">A soft temple-bell sound when you recite well</span></span>
+      <input type="checkbox" className="h-5 w-5 accent-[#b5543a]" checked={on} onChange={(e) => { setSound(e.target.checked); setOn(e.target.checked); if (e.target.checked) reward("good"); }} />
+    </label>
+  );
+}
+
+function JourneyPanel() {
+  const { attempts, goal = DEFAULT_GOAL } = useProgress();
+  const j = journey(attempts, goal);
+  const earned = new Set(earnedMilestones(attempts, j).map((m) => m.id));
+  return (
+    <>
+      <section className="card grid gap-5 p-5 sm:grid-cols-2">
+        <div className="flex items-center gap-4">
+          <DiyaIcon className="h-16 w-16" lit={j.practisedToday} />
+          <div>
+            <p className="text-3xl font-semibold">{j.streak} <span className="text-base font-normal text-muted">day streak</span></p>
+            <p className="text-sm text-muted">
+              {j.practisedToday ? "Your diya is lit for today." : j.streak ? "Recite once today to keep it glowing." : "Recite once today to light your diya."}
+              {j.longest > j.streak && ` Longest: ${j.longest} days.`}
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-7 gap-1.5 self-center">
+          {j.week.map((d) => (
+            <div key={d.key} className="flex flex-col items-center gap-1" title={`${d.key}: ${d.state === "rest" ? "rest day (streak kept)" : d.state}`}>
+              <span className={`grid h-9 w-9 place-items-center rounded-full ${WEEK_STYLE[d.state]}`}>
+                {d.state === "done" ? <Ladoo size={34} /> : d.state === "rest" ? <span className="text-xs text-sage">rest</span> : null}
+              </span>
+              <span className="text-[11px] text-muted">{d.label}</span>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-muted sm:col-span-2">One missed day a week is forgiven automatically as a rest day, so a busy day doesn&apos;t erase your streak.</p>
+      </section>
+
+      <section className="card flex flex-wrap items-center gap-5 p-5">
+        <Ring value={j.todayCount / j.goal} size={72} stroke={7} color={j.goalMet ? "var(--sage)" : "var(--saffron)"}>
+          {j.goalMet ? <CheckIcon className="h-7 w-7 text-sage" /> : <span className="text-lg font-semibold">{j.todayCount}</span>}
+        </Ring>
+        <div className="min-w-[12rem] flex-1">
+          <p className="font-semibold">Today&apos;s goal</p>
+          <p className="text-sm text-muted">{j.goalMet ? `Done — ${j.todayCount} recitations today.` : `${j.todayCount} of ${j.goal} recitations`}</p>
+        </div>
+        <div className="flex gap-2">
+          {GOALS.map((g) => (
+            <button key={g.n} className="chip" aria-pressed={goal === g.n} onClick={() => setGoal(g.n)}>{g.name} · {g.n}</button>
+          ))}
+        </div>
+      </section>
+
+      <SoundToggle />
+
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold">Milestones</h2>
+          <span className="text-xs text-muted">{earned.size} of {MILESTONES.length}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {MILESTONES.map((m) => {
+            const got = earned.has(m.id);
+            return (
+              <div key={m.id} className={`rounded-2xl border p-3 text-center ${got ? "border-gold/50 bg-[#fbf0dc]" : "border-line bg-card opacity-60"}`}>
+                <span className={`mx-auto grid h-10 w-10 place-items-center rounded-full ${got ? "bg-gold text-white" : "bg-line text-muted"}`}>
+                  {got ? <span className="text-lg">✦</span> : <LockIcon className="h-4 w-4" />}
+                </span>
+                <p className="mt-2 text-sm font-medium">{m.title}</p>
+                <p className="text-[11px] text-muted">{m.detail}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export default function ProfilePage() {
   const { attempts } = useProgress();
+  const [filter, setFilter] = useState("all");
   const o = overview(attempts);
   const next = nextStep(attempts);
   const tried = o.states.filter((s) => s.attempts);
@@ -50,6 +155,8 @@ export default function ProgressPage() {
         </section>
       )}
 
+      <JourneyPanel />
+
       <div className="card flex flex-wrap items-center gap-4 p-5">
         <p className="flex-1"><span className="text-xs uppercase tracking-wider text-muted">Recommended next</span><br />{next.text}</p>
         {next.action?.type === "open" && <Link href={next.action.href} className="btn btn-primary">{next.actionLabel}</Link>}
@@ -68,12 +175,17 @@ export default function ProgressPage() {
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">All verses</h2>
+        <div className="flex flex-wrap gap-2">
+          {FILTERS.map((x) => (
+            <button key={x.key} className="chip" aria-pressed={filter === x.key} onClick={() => setFilter(x.key)}>{x.label}</button>
+          ))}
+        </div>
         <div className="card divide-y divide-line">
-          {o.states.map((s) => (
+          {o.states.filter((s) => FILTERS.find((x) => x.key === filter)!.match(s.status)).map((s) => (
             <Link key={s.verse.id} href={`/learn/${s.verse.id}`} className="flex items-center gap-3 p-3 text-sm hover:bg-ivory">
               <span className="w-24 font-medium">{verseLabel(s.verse)}</span>
               <div className="h-1 flex-1 rounded-full bg-line"><div className="h-full rounded-full bg-saffron" style={{ width: `${s.progress * 100}%` }} /></div>
-              <span className="w-28 text-right text-xs text-muted">{STATUS_LABEL[s.status]}</span>
+              <span className="w-28 text-right text-xs text-muted">{s.unlocked ? STATUS_LABEL[s.status] : "Locked"}</span>
             </Link>
           ))}
         </div>

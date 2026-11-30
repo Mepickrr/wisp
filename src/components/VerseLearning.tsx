@@ -1,15 +1,23 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { getClip, getTimings, getVerse, lineKey, verseLabel, verses, verseTiming, words, type Timing } from "@/lib/content";
+import { activeWord, getClip, isSung, getTimings, getVerse, lineKey, verseLabel, verses, verseTiming, words, type Timing } from "@/lib/content";
 import { evaluate, transcriptIsDevanagari, type Evaluation } from "@/lib/evaluate";
-import { addAttempts, setStage, STAGES, STATUS_LABEL, useProgress, verseState, type Stage } from "@/lib/progress";
+import { celebrations, type Celebration } from "@/lib/journey";
+import { addAttempts, getAttempts, PASS, pathStates, setStage, STAGES, STATUS_LABEL, useProgress, verseState, type Stage } from "@/lib/progress";
 import { suggestForVerse, type Action } from "@/lib/suggest";
+import { reward } from "@/lib/feedback";
 import { useAudio } from "@/lib/useAudio";
+import { Celebrations } from "./Celebrations";
+import { LockIcon } from "./Icons";
+import { PetalShower } from "./PetalShower";
+import { ResultSheet } from "./ResultSheet";
+import { KaraokeLine } from "./KaraokeLine";
 import { Recorder, type Recording } from "./Recorder";
 import { WordFeedback } from "./WordFeedback";
 
-type Result = { ev: Evaluation; transcript: string; source: Recording["source"] };
+type Result = { ev: Evaluation; transcript: string; source: Recording["source"]; wins: Celebration[]; combo: number; seed: number };
 
 export function VerseLearning({ id }: { id: string }) {
   const verse = getVerse(id)!;
@@ -19,6 +27,8 @@ export function VerseLearning({ id }: { id: string }) {
   const [lines, setLines] = useState<number[]>([0]);
   const [rate, setRate] = useState(1);
   const [result, setResult] = useState<Result | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const [burst, setBurst] = useState(0);
   const stage: Stage = progress.stage[id] ?? 1;
   const st = verseState(verse, progress.attempts);
   const idx = verses.indexOf(verse);
@@ -35,10 +45,7 @@ export function VerseLearning({ id }: { id: string }) {
   // Clip time starts at 0; shift it back onto the full recording's timeline to highlight lines.
   const now = audio.time + (clip ? (segment?.start ?? 0) : 0);
   const playingLine = audio.playing
-    ? verse.lines.findIndex((_, li) => {
-        const t = timings[lineKey(id, li)];
-        return t && now >= t.start && now < t.end;
-      })
+    ? verse.lines.findIndex((_, li) => isSung(lineKey(id, li), now, timings[lineKey(id, li)]))
     : -1;
 
   function submit(r: Recording) {
@@ -51,6 +58,7 @@ export function VerseLearning({ id }: { id: string }) {
       const slice = ev.words.slice(k, (k += ws.length));
       return Math.round((100 * slice.reduce((a, w) => a + (w.status === "close" ? 0.5 : w.status === "matched" || w.status === "variant" ? 1 : 0), 0)) / ws.length);
     });
+    const before = getAttempts();
     addAttempts([
       {
         verseId: id,
@@ -64,7 +72,18 @@ export function VerseLearning({ id }: { id: string }) {
         source: r.source,
       },
     ]);
-    setResult({ ev, transcript: r.transcript, source: r.source });
+    const after = getAttempts();
+    const wins = celebrations(before, after, progress.goal);
+    // Consecutive clear recitations of this verse, most recent first.
+    const mine = after.filter((a) => a.verseId === id);
+    let combo = 0;
+    while (combo < mine.length && mine[mine.length - 1 - combo].score >= PASS) combo++;
+    setResult({ ev, transcript: r.transcript, source: r.source, wins, combo, seed: after.length });
+    setSheet(true);
+    if (wins.length) {
+      reward("big");
+      setBurst(Date.now());
+    } else reward(ev.score >= PASS ? "good" : "almost");
   }
 
   const suggestions = useMemo(
@@ -86,6 +105,23 @@ export function VerseLearning({ id }: { id: string }) {
     if (a.type === "open") location.assign(a.href);
   }
 
+  const prevVerse = verses[idx - 1];
+  if (!pathStates(progress.attempts)[idx].unlocked)
+    return (
+      <div className="card mx-auto mt-6 max-w-md space-y-4 p-8 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-line text-muted"><LockIcon className="h-7 w-7" /></span>
+        <h1 className="text-lg font-semibold">{verseLabel(verse)} is locked</h1>
+        <p className="deva text-xl text-muted">{words(verse.lines[0].devanagari).join(" ")} …</p>
+        <p className="text-sm text-muted">
+          Recite each line of {verseLabel(prevVerse)} clearly once (Practice stage or higher) to open this verse.
+        </p>
+        <div className="flex justify-center gap-2">
+          <Link href={`/learn/${prevVerse.id}`} className="btn btn-primary">Go to {verseLabel(prevVerse)}</Link>
+          <Link href="/learn" className="btn">Your path</Link>
+        </div>
+      </div>
+    );
+
   const revealed = !!result;
   const hiddenWord = (li: number, wi: number) =>
     !revealed && lines.includes(li) && (stage === 4 || (stage === 3 && wi % 2 === 1));
@@ -98,7 +134,18 @@ export function VerseLearning({ id }: { id: string }) {
       </div>
 
       {/* A. Verse */}
-      <section className="card space-y-4 p-5 sm:p-7">
+      <section className="card space-y-4 overflow-hidden p-5 sm:p-7">
+        {verse.image && (
+          <Image
+            src={verse.image.src}
+            width={verse.image.width}
+            height={verse.image.height}
+            alt={verse.image.alt}
+            priority
+            sizes="(max-width: 768px) 100vw, 768px"
+            className="-mx-5 -mt-5 block aspect-[16/9] w-[calc(100%+2.5rem)] max-w-none object-cover sm:-mx-7 sm:-mt-7 sm:w-[calc(100%+3.5rem)]"
+          />
+        )}
         <div className="flex items-baseline justify-between">
           <h1 className="text-lg font-semibold">{verseLabel(verse)}</h1>
           <span className="text-xs text-muted">{whole ? "Both lines" : `Line ${lines[0] + 1} of ${verse.lines.length}`}</span>
@@ -111,20 +158,11 @@ export function VerseLearning({ id }: { id: string }) {
               {hideAll ? (
                 <p className="py-3 text-center text-muted">Recite line {li + 1} from memory</p>
               ) : (
-                <>
-                  <p className="deva text-2xl sm:text-3xl">
-                    {words(l.devanagari).map((w, wi) => (
-                      <span key={wi} className="mr-2 inline-block">
-                        {hiddenWord(li, wi) ? <span className="inline-block w-14 border-b-2 border-gold">&nbsp;</span> : w}
-                      </span>
-                    ))}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">
-                    {words(l.roman).map((w, wi) => (
-                      <span key={wi} className="mr-1.5">{hiddenWord(li, wi) ? "____" : w}</span>
-                    ))}
-                  </p>
-                </>
+                <KaraokeLine
+                  line={l}
+                  active={playingLine === li ? activeWord(lineKey(id, li), now) : -1}
+                  hidden={(wi) => hiddenWord(li, wi)}
+                />
               )}
             </div>
           );
@@ -193,6 +231,7 @@ export function VerseLearning({ id }: { id: string }) {
 
       {result && (
         <section className="card space-y-4 p-5">
+          <Celebrations items={result.wins} />
           <WordFeedback ev={result.ev} transcript={result.transcript} source={result.source} />
           {suggestions.map((s, i) => (
             <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl bg-ivory p-3 text-sm">
@@ -207,6 +246,27 @@ export function VerseLearning({ id }: { id: string }) {
           </div>
         </section>
       )}
+      {result && sheet && (
+        <ResultSheet
+          score={result.ev.score}
+          combo={result.combo}
+          seed={result.seed}
+          primary={
+            result.ev.score >= PASS
+              ? (() => {
+                  const win = result.wins.find((w) => w.href);
+                  if (win) return { label: win.cta ?? "Continue", onClick: () => location.assign(win.href!) };
+                  const s = suggestions.find((x) => x.action);
+                  return s ? { label: s.actionLabel ?? "Continue", onClick: () => (setSheet(false), act(s.action!)) } : { label: "Continue", onClick: () => setSheet(false) };
+                })()
+              : undefined
+          }
+          onRetry={() => (setSheet(false), setResult(null), scrollTo({ top: 0, behavior: "smooth" }))}
+          onClose={() => setSheet(false)}
+        />
+      )}
+      {result && sheet && <div className="h-28" aria-hidden />}
+      <PetalShower burst={burst} />
 
       <nav className="flex justify-between text-sm">
         {idx > 0 ? <Link href={`/learn/${verses[idx - 1].id}`} className="text-muted hover:text-ink">← {verseLabel(verses[idx - 1])}</Link> : <span />}

@@ -69,3 +69,55 @@ body {
   border: 1px solid var(--line);
 }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+
+/* Celebration: card rises in, sparkles drift up. Respect reduced motion. */
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes sparkle { 0% { opacity: 0; transform: translateY(6px) scale(0.6); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-22px) scale(1); } }
+.celebrate { animation: rise 0.45s ease-out both; }
+.sparkle { animation: sparkle 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .celebrate, .sparkle, .animate-bounce { animation: none; } }
+
+/* ---------- Path & playful motion ---------- */
+@keyframes flicker { 0%, 100% { transform: scale(1) rotate(0deg); } 30% { transform: scale(1.06, 0.95) rotate(-2deg); } 60% { transform: scale(0.96, 1.05) rotate(2deg); } }
+@keyframes glow { 0%, 100% { opacity: 0.2; transform: scale(0.85); } 50% { opacity: 0.6; transform: scale(1.15); } }
+@keyframes swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes slideup { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes petal { 0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)); opacity: 0.9; } }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(217 130 43 / 0.45); } 100% { box-shadow: 0 0 0 18px rgb(217 130 43 / 0); } }
+.flicker { animation: flicker 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.glow { animation: glow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.swing { animation: swing 3.2s ease-in-out infinite; }
+.slideup { animation: slideup 0.3s cubic-bezier(.2,.9,.3,1.2) both; }
+.pulse-ring { animation: pulse-ring 1.8s ease-out infinite; }
+.petal { position: absolute; top: 0; animation: petal linear forwards; }
+
+/* Chunky, pressable 3D controls (Duolingo-style tactile feedback). */
+.btn { box-shadow: 0 3px 0 var(--line); font-weight: 600; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.btn-primary { box-shadow: 0 4px 0 #8e3f2a; letter-spacing: 0.02em; }
+.btn-primary:active { box-shadow: 0 1px 0 #8e3f2a; transform: translateY(3px); }
+.node { transition: transform 0.1s; }
+.node:active { transform: translateY(5px); }
+
+@keyframes ladoo-drop { 0% { opacity: 0; transform: translateY(-70px) scale(0.7); } 60% { opacity: 1; transform: translateY(6px) scale(1.05, 0.92); } 80% { transform: translateY(-3px) scale(0.98, 1.03); } 100% { opacity: 1; transform: none; } }
+.ladoo-drop { animation: ladoo-drop 0.6s cubic-bezier(.3,1.4,.5,1) both; }
+
+/* Devanagari display title: calligraphic face, saffron→gold gradient with a slow shimmer. */
+@keyframes shimmer { to { background-position: -200% center; } }
+.title-deva {
+  font-family: var(--font-deva-display), var(--font-deva), serif;
+  line-height: 1.45; /* room for matras above the shirorekha */
+  padding-top: 0.1em;
+  background: linear-gradient(100deg, #9e3f27 0%, #c9622f 25%, #e3a23b 45%, #f3cf6e 50%, #e3a23b 55%, #c9622f 75%, #9e3f27 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+  filter: drop-shadow(0 2px 0 rgb(181 84 58 / 0.12));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-deva, .ladoo-drop, .flicker, .glow, .swing, .slideup, .pulse-ring, .petal { animation: none !important; }
+  .petal { display: none; }
+}

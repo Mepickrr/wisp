@@ -2,10 +2,15 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Recorder, type Recording } from "@/components/Recorder";
+import { Celebrations } from "@/components/Celebrations";
+import { KaraokeLine } from "@/components/KaraokeLine";
+import { PetalShower } from "@/components/PetalShower";
+import { reward } from "@/lib/feedback";
 import { WordFeedback } from "@/components/WordFeedback";
-import { getTimings, lineKey, verseLabel, verses, words, type Timing, type Verse } from "@/lib/content";
+import { activeWord, getTimings, isSung, lineKey, verseLabel, verses, words, type Timing, type Verse } from "@/lib/content";
 import { evaluate, transcriptIsDevanagari, type Evaluation } from "@/lib/evaluate";
-import { addAttempts } from "@/lib/progress";
+import { celebrations, type Celebration } from "@/lib/journey";
+import { addAttempts, getAttempts, pathStates, useProgress } from "@/lib/progress";
 import { useAudio } from "@/lib/useAudio";
 
 type Mode = "listen" | "guide" | "recall";
@@ -18,8 +23,14 @@ const credit = (s: string) => (s === "matched" || s === "variant" ? 1 : s === "c
 
 export default function Recite() {
   const audio = useAudio();
+  const progress = useProgress();
+  const [wins, setWins] = useState<Celebration[]>([]);
+  const [burst, setBurst] = useState(0);
   const [mode, setMode] = useState<Mode>("listen");
-  const [set, setSet] = useState<Verse[]>(verses);
+  const [picked, setSet] = useState<Verse[]>(verses);
+  // Only verses already open on the path can be recited here.
+  const open = new Set(pathStates(progress.attempts).filter((s) => s.unlocked).map((s) => s.verse.id));
+  const set = picked.filter((v) => open.has(v.id));
   const [timings, setTimings] = useState<Record<string, Timing>>({});
   const [cues, setCues] = useState(true);
   const [results, setResults] = useState<{ verse: Verse; ev: Evaluation }[] | null>(null);
@@ -36,7 +47,7 @@ export default function Recite() {
 
   const lines = set.flatMap((v) => v.lines.map((l, li) => ({ v, li, l, t: timings[lineKey(v.id, li)] })));
   const timed = lines.every((x) => x.t);
-  const current = audio.playing ? lines.findIndex((x) => x.t && audio.time >= x.t.start && audio.time < x.t.end) : -1;
+  const current = audio.playing ? lines.findIndex((x) => isSung(lineKey(x.v.id, x.li), audio.time, x.t)) : -1;
 
   // Play lines one after another (the set may skip around the recording).
   const playFrom = (i: number) => {
@@ -67,6 +78,7 @@ export default function Recite() {
       const score = Math.round((100 * slice.reduce((a, w) => a + credit(w.status), 0)) / n);
       return { verse: v, lineScores, ev: { ...ev, words: slice, extras: [] as Evaluation["extras"], score, completed: credit(slice[n - 1]?.status) > 0, skippedPhrase: slice.some((w, i) => w.status === "missing" && slice[i + 1]?.status === "missing") } };
     });
+    const before = getAttempts();
     addAttempts(
       out.map((o) => ({
         verseId: o.verse.id,
@@ -81,6 +93,12 @@ export default function Recite() {
       })),
     );
     setTranscript({ text: r.transcript, source: r.source });
+    const w = celebrations(before, getAttempts(), progress.goal);
+    setWins(w);
+    if (w.length) {
+      reward("big");
+      setBurst(Date.now());
+    } else reward(ev.score >= 80 ? "good" : "almost");
     out[out.length - 1].ev.extras = ev.extras; // extra words are shown once, at the end
     setResults(out.map(({ verse, ev }) => ({ verse, ev })));
   }
@@ -89,7 +107,7 @@ export default function Recite() {
   return (
     <div className="space-y-5">
       <div className="flex items-baseline justify-between">
-        <h1 className="text-lg font-semibold">{set.length === verses.length ? "Recite all verses" : "Revision session"}</h1>
+        <h1 className="text-lg font-semibold">{picked.length === verses.length ? (set.length === verses.length ? "Recite all verses" : "Recite all unlocked verses") : "Revision session"}</h1>
         <span className="text-xs text-muted">{set.map(verseLabel).join(" · ")}</span>
       </div>
 
@@ -107,7 +125,11 @@ export default function Recite() {
             {hidden ? (
               <p className="deva text-xl text-muted">{cues ? words(x.l.devanagari)[0] + " …" : "· · ·"}</p>
             ) : (
-              <p className={`deva ${current === i ? "text-3xl" : "text-xl"} transition-all`}>{words(x.l.devanagari).join(" ")}</p>
+              <KaraokeLine
+                line={x.l}
+                active={current === i ? activeWord(lineKey(x.v.id, x.li), audio.time) : -1}
+                size={`${current === i ? "text-3xl" : "text-xl"} transition-all`}
+              />
             )}
           </div>
         ))}
@@ -142,6 +164,8 @@ export default function Recite() {
 
       {results && (
         <section className="space-y-3">
+          <Celebrations items={wins} />
+          <PetalShower burst={burst} />
           {results.map(({ verse, ev }) => (
             <div key={verse.id} className="card p-5">
               <p className="mb-2 text-sm font-semibold">

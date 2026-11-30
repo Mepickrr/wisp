@@ -24,7 +24,7 @@ export type Attempt = {
   durationMs: number;
   source: "speech" | "typed";
 };
-type State = { attempts: Attempt[]; stage: Record<string, Stage>; lastVerse?: string };
+type State = { attempts: Attempt[]; stage: Record<string, Stage>; lastVerse?: string; goal?: number };
 
 const KEY = "wisp.progress.v1";
 const EMPTY: State = { attempts: [], stage: {} };
@@ -66,6 +66,9 @@ export const addAttempts = (list: Omit<Attempt, "id" | "at">[]) =>
 export const setStage = (verseId: string, stage: Stage) =>
   set((state) => ({ ...state, stage: { ...state.stage, [verseId]: stage }, lastVerse: verseId }));
 export const resetProgress = () => set(() => EMPTY);
+/** Current attempts, read outside React (e.g. right after addAttempts). */
+export const getAttempts = () => (load(), state.attempts);
+export const setGoal = (goal: number) => set((state) => ({ ...state, goal }));
 
 /* ---------- derived learning state ---------- */
 
@@ -101,6 +104,8 @@ export function verseState(v: Verse, attempts: Attempt[]) {
 
   return {
     status,
+    // Opens the next verse: every line recited well once (mastery still needs two).
+    unlocksNext: mastered || passes.every((p) => p >= 1),
     progress,
     passes,
     independent,
@@ -120,8 +125,15 @@ export function difficultWords(attempts: Attempt[], min = 2) {
   return [...count].filter(([, c]) => c >= min).sort((a, b) => b[1] - a[1]);
 }
 
-export function overview(attempts: Attempt[]) {
+/** Every verse with its learning state and whether it's unlocked on the path. */
+export function pathStates(attempts: Attempt[]) {
   const states = verses.map((v) => ({ verse: v, ...verseState(v, attempts) }));
+  return states.map((s, i) => ({ ...s, unlocked: i === 0 || states[i - 1].unlocksNext || s.attempts > 0 }));
+}
+export type PathState = ReturnType<typeof pathStates>[number];
+
+export function overview(attempts: Attempt[]) {
+  const states = pathStates(attempts);
   const done = (kind: Verse["kind"]) =>
     states.filter((s) => s.verse.kind === kind && (s.status === "completed" || s.status === "needs-revision")).length;
   const practisedLines = new Set(attempts.flatMap((a) => a.lines.map((l) => `${a.verseId}:${l}`)));

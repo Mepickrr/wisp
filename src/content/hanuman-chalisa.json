@@ -23,6 +23,8 @@
       "kind": "doha",
       "number": 1,
       "group": "opening",
+      "emblem": "mirror",
+      "image": { "src": "/images/verses/doha-1.jpg", "width": 1672, "height": 941, "alt": "Hanuman sprinkling golden dust onto a mirror that reflects his serene face, in a sunlit temple" },
       "lines": [
         { "devanagari": "श्रीगुरु चरन सरोज रज, निज मनु मुकुरु सुधारि।", "roman": "Shriguru charan saroj raj, nij manu mukuru sudhari" },
         { "devanagari": "बरनऊं रघुबर बिमल जसु, जो दायकु फल चारि।।", "roman": "Baranaun Raghubar bimal jasu, jo dayaku phal chari" }
@@ -37,6 +39,8 @@
       "kind": "doha",
       "number": 2,
       "group": "opening",
+      "emblem": "wind",
+      "image": { "src": "/images/verses/doha-2.jpg", "width": 1600, "height": 900, "alt": "Hanuman kneeling in prayer as a radiant Rama extends his hand, blessing a landscape of fields, flowers and a lotus pond" },
       "lines": [
         { "devanagari": "बुद्धिहीन तनु जानिके, सुमिरौं पवन-कुमार।", "roman": "Buddhiheen tanu janike, sumiraun Pavan-Kumar" },
         { "devanagari": "बल बुद्धि बिद्या देहु मोहिं, हरहु कलेस बिकार।।", "roman": "Bal buddhi bidya dehu mohin, harahu kalesa bikar" }
@@ -51,6 +55,8 @@
       "kind": "chaupai",
       "number": 1,
       "group": "chaupai",
+      "emblem": "ocean",
+      "image": { "src": "/images/verses/chaupai-1.jpg", "width": 1600, "height": 900, "alt": "A devotee kneeling in prayer before a radiant Hanuman, who blesses him with glowing symbols of a lotus, a book and a mountain" },
       "lines": [
         { "devanagari": "जय हनुमान ज्ञान गुन सागर।", "roman": "Jai Hanuman gyan gun sagar" },
         { "devanagari": "जय कपीस तिहुं लोक उजागर।।", "roman": "Jai Kapis tihun lok ujagar" }
@@ -65,6 +71,8 @@
       "kind": "chaupai",
       "number": 2,
       "group": "chaupai",
+      "emblem": "gada",
+      "image": { "src": "/images/verses/chaupai-2.jpg", "width": 1600, "height": 900, "alt": "Hanuman seated in prayer on a rock, golden light flowing from him across the heavens, the earth and a serpent realm below" },
       "lines": [
         { "devanagari": "रामदूत अतुलित बल धामा।", "roman": "Ramdoot atulit bal dhama" },
         { "devanagari": "अंजनि-पुत्र पवनसुत नामा।।", "roman": "Anjani-putra Pavansut nama" }
@@ -79,6 +87,8 @@
       "kind": "chaupai",
       "number": 3,
       "group": "chaupai",
+      "emblem": "vajra",
+      "image": { "src": "/images/verses/chaupai-3.jpg", "width": 1600, "height": 900, "alt": "Hanuman leaping through the sky with his mace, blessed by Anjani below and the wind god above, with Rama, Sita and Lakshmana in the distance" },
       "lines": [
         { "devanagari": "महाबीर बिक्रम बजरंगी।", "roman": "Mahabir bikram Bajrangi" },
         { "devanagari": "कुमति निवार सुमति के संगी।।", "roman": "Kumati nivar sumati ke sangi" }
@@ -93,6 +103,8 @@
       "kind": "chaupai",
       "number": 4,
       "group": "chaupai",
+      "emblem": "kundal",
+      "image": { "src": "/images/verses/chaupai-4.jpg", "width": 1600, "height": 900, "alt": "Golden-hued Hanuman in fine red and gold attire, with earrings and curly hair, standing on a rocky hilltop with his mace beside a lamp-lit path to a temple" },
       "lines": [
         { "devanagari": "कंचन बरन बिराज सुबेसा।", "roman": "Kanchan baran biraj subesa" },
         { "devanagari": "कानन कुंडल कुंचित केसा।।", "roman": "Kanan kundal kunchit kesa" }
@@ -107,6 +119,8 @@
       "kind": "chaupai",
       "number": 5,
       "group": "chaupai",
+      "emblem": "flag",
+      "image": { "src": "/images/verses/chaupai-5.jpg", "width": 1600, "height": 900, "alt": "Hanuman standing on a rocky hilltop holding a vajra and a saffron flag, wearing a sacred thread across his shoulder, with a temple on a distant hill" },
       "lines": [
         { "devanagari": "हाथ बज्र औ ध्वजा बिराजै।", "roman": "Hath bajra au dhvaja birajai" },
         { "devanagari": "कांधे मूंज जनेऊ साजै।", "roman": "Kandhe moonj janeu sajai" }
@@ -121,6 +135,8 @@
       "kind": "chaupai",
       "number": 6,
       "group": "chaupai",
+      "emblem": "sun",
+      "image": { "src": "/images/verses/chaupai-6.jpg", "width": 1600, "height": 900, "alt": "Hanuman seated in prayer on a rock, golden light flowing from him across the heavens, the earth and a serpent realm below" },
       "lines": [
         { "devanagari": "संकर सुवन केसरीनंदन।", "roman": "Sankar suvan Kesarinandan" },
         { "devanagari": "तेज प्रताप महा जग बन्दन।।", "roman": "Tej pratap maha jag bandan" }
