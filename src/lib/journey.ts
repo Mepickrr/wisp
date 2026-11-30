@@ -132,6 +132,25 @@ export const markStreakCelebrated = (now = new Date()) => {
   } catch {}
 };
 
+/**
+ * DEMO MODE — every new browser session (tab/window) that opens the path sees a
+ * "Day 2" ladoo celebration once, even without real practice history.
+ * Real streaks take precedence. Set to null to switch the demo off.
+ */
+export const DEMO_STREAK: number | null = 2;
+const DEMO_KEY = "wisp.demoStreakShown";
+
+export function demoStreak(j: Journey): Journey | null {
+  if (!DEMO_STREAK || j.streak >= 2) return null;
+  try {
+    if (sessionStorage.getItem(DEMO_KEY)) return null;
+    sessionStorage.setItem(DEMO_KEY, "1");
+  } catch {
+    return null;
+  }
+  return { ...j, streak: DEMO_STREAK, practisedToday: false };
+}
+
 export function streakCopy(j: Journey, now = new Date()) {
   const s = j.streak;
   const day = now.getDay(); // 2 = Tuesday (Mangalvar), 6 = Saturday (Shanivar): Hanuman ji's days

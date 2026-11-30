@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_GOAL, journey, markStreakCelebrated, shouldCelebrateStreak, streakCopy } from "@/lib/journey";
-import { useProgress } from "@/lib/progress";
+import { DEFAULT_GOAL, demoStreak, journey, markStreakCelebrated, shouldCelebrateStreak, streakCopy, type Journey } from "@/lib/journey";
+import { getAttempts, useProgress } from "@/lib/progress";
 import { Ladoo, LadooSlot } from "./Ladoo";
 
 const MAX_ON_THALI = 7;
@@ -26,17 +26,20 @@ function rows<T>(items: T[]) {
  */
 export function StreakCelebration({ continueHref }: { continueHref: string }) {
   const p = useProgress();
-  const [open, setOpen] = useState(false);
+  const [j, setShown] = useState<Journey | null>(null);
+  const open = !!j;
+  const setOpen = (o: boolean) => !o && setShown(null);
   const dialog = useRef<HTMLDivElement>(null);
-  const j = journey(p.attempts, p.goal ?? DEFAULT_GOAL);
 
-  // Decide once, after progress has loaded on the client.
+  // Decide once on mount, from saved progress (read directly: the first render
+  // during hydration still has empty progress). Real streak first, else the demo.
   useEffect(() => {
-    if (shouldCelebrateStreak(j)) {
-      setOpen(true);
+    const real = journey(getAttempts(), p.goal ?? DEFAULT_GOAL);
+    if (shouldCelebrateStreak(real)) {
+      setShown(real);
       markStreakCelebrated();
-    }
-  }, [j.streak]); // eslint-disable-line react-hooks/exhaustive-deps
+    } else setShown(demoStreak(real));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +49,7 @@ export function StreakCelebration({ continueHref }: { continueHref: string }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!open) return null;
+  if (!j) return null;
   const c = streakCopy(j);
   const earned = Math.min(j.streak, MAX_ON_THALI);
   const items = [...Array.from({ length: earned }, (_, i) => ({ kind: "ladoo" as const, i })), ...(j.practisedToday ? [] : [{ kind: "slot" as const, i: earned }])];
